@@ -1,14 +1,14 @@
 const {app,BrowserWindow,ipcMain,dialog,screen,Menu}=require('electron');
 const fs=require('node:fs'), fsp=fs.promises, path=require('node:path'), {pathToFileURL}=require('node:url'), {randomUUID}=require('node:crypto');
 const {catalog,missing,templates,types}=require('./data.cjs');
-const {scanHymnalReport,emptyReport}=require('./hymnal.cjs');
+const {scanHymnalReport,emptyReport,mergeSelected}=require('./hymnal.cjs');
 let hymns=[],hymnalReport=emptyReport();
-async function refreshHymnal(root){const result=await scanHymnalReport(root);hymns=result.items;hymnalReport=result.report;return {hymns,hymnalReport}}
+async function refreshHymnal(root){const result=await mergeSelected(root,state.hymnalFiles||[],await scanHymnalReport(root));hymns=result.items;hymnalReport=result.report;return {hymns,hymnalReport}}
 let control,output,state,library=[],live=null,displayId=null, black=false;
 const norm=s=>s.normalize('NFC').replace(/\\/g,'/').toLowerCase();
 const file=()=>path.join(app.getPath('userData'),'studio.json');
 function persist(){const p=file();fs.writeFileSync(p+'.tmp',JSON.stringify(state,null,2));fs.renameSync(p+'.tmp',p);}
-function defaults(){return {folder:'',hymnalFolder:'',program:[],name:'Mi programa',inside:true,custom:[],candidates:[]}}
+function defaults(){return {folder:'',hymnalFolder:'',hymnalFiles:[],program:[],name:'Mi programa',inside:true,custom:[],candidates:[]}}
 function read(){try{return {...defaults(),...JSON.parse(fs.readFileSync(file(),'utf8'))}}catch{return defaults()}}
 async function scan(root){
  const found=new Map(),known=new Map(catalog.map(x=>[norm(x.relativePath),x]));let count=0;
@@ -35,6 +35,8 @@ app.whenReady().then(async()=>{
  handle('rescan',async()=>{library=await scan(state.folder);return library;});
  handle('hymnal-folder',async()=>{const r=await dialog.showOpenDialog(control,{properties:['openDirectory'],title:'Selecciona la carpeta de tu himnario adventista'});if(r.canceled)return null;await refreshHymnal(r.filePaths[0]);state.hymnalFolder=r.filePaths[0];persist();return {folder:state.hymnalFolder,hymns,hymnalReport};});
  handle('hymnal-rescan',()=>refreshHymnal(state.hymnalFolder));
+ handle('hymnal-files',async()=>{const r=await dialog.showOpenDialog(control,{properties:['openFile','multiSelections'],title:'Selecciona los himnos directamente (Ctrl+A para todos)',defaultPath:state.hymnalFolder||app.getPath('documents'),filters:[{name:'Todos los archivos',extensions:['*']}]});if(r.canceled)return null;state.hymnalFiles=[...new Set([...(state.hymnalFiles||[]),...r.filePaths])].slice(0,20000);if(!state.hymnalFolder&&r.filePaths.length)state.hymnalFolder=path.dirname(r.filePaths[0]);await refreshHymnal(state.hymnalFolder);persist();return {folder:state.hymnalFolder,hymns,hymnalReport};});
+ handle('hymnal-clear-files',async()=>{state.hymnalFiles=[];await refreshHymnal(state.hymnalFolder);persist();return {hymns,hymnalReport};});
  handle('save',patch=>{for(const k of ['program','name','inside','custom','candidates'])if(Object.hasOwn(patch,k))state[k]=patch[k];persist();return true});
  handle('template',(id,inside,invest)=>{if(!templates[id])throw Error('Plantilla desconocida');return templates[id].build(inside,invest)});
  handle('displays',displays);handle('open-output',id=>{showOutput(id);return true});handle('close-output',()=>{output?.close();return true});

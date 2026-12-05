@@ -36,3 +36,18 @@ test('himnario: diagnóstico de formatos antiguos, mayúsculas y archivos no adm
  const bad=await scanHymnalReport(path.join(dir,'missing'));assert.equal(bad.report.errorCount,1);
  }finally{await fs.rm(dir,{recursive:true,force:true})}
 });
+
+test('himnario: selección directa cuando el escáner devuelve cero',async()=>{
+ const {mergeSelected,scanHymnalReport}=require('./hymnal.cjs');
+ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'ja-hymn-direct-'));
+ try{
+ const root=path.join(dir,'empty');await fs.mkdir(root);
+ const full=path.join(dir,'001 Cantad alegres.mp4');await fs.writeFile(full,'test');
+ const result=await mergeSelected(root,[full,full],await scanHymnalReport(root));
+ assert.equal(result.items.length,1);assert.equal(result.report.manualCount,1);
+ assert.equal(result.report.filesSeen,0);assert.equal(result.report.indexed,1);
+ assert.equal(result.items[0].hymnNumber,1);
+ const other=await mergeSelected(dir,[full],await scanHymnalReport(dir));assert.equal(other.items.length,1);
+ }finally{await fs.rm(dir,{recursive:true,force:true})}
+});

@@ -1,4 +1,4 @@
-# JA Studio 0.4.1 — Windows 11 x64
+# JA Studio 0.4.2 — Windows 11 x64
 
 Aplicación de escritorio de proyección audiovisual para clubes JA, basada en el Manual de Ceremonias de Clubes JA, UMSE 2026 (p. 6–37). No es un producto oficial de la Unión.
 
@@ -10,6 +10,8 @@ Panel de control reescrito en Svelte 5 + TypeScript, inspirado en la organizaci�
 
 ## Himnario adventista
 Abre Himnario en el menú lateral y pulsa Vincular himnario. Selecciona la carpeta raíz; se recorren subcarpetas, sin copiar archivos. Se catalogan videos MP4/WebM/MOV, audio MP3/WAV/M4A/OGG/AAC e imágenes PNG/JPG/WebP/GIF. La versión 0.4.1 consulta los atributos reales de los archivos y admite el catálogo de formatos antiguos (WMV, AVI, MPG/MPEG y otros), con aviso si su reproducción puede requerir conversión a MP4 H.264/AAC. El panel de diagnóstico muestra extensiones, archivos encontrados y errores de lectura. La reproducción depende del códec. Los nombres como 001 - Título.mp4 o Himno 001 - Título.mp4 se ordenan y buscan por número. Cada archivo puede agregarse al programa. Las pistas de audio usan el reproductor independiente. No se incluyen letras ni se importan PDF, PowerPoint o formatos propietarios; las letras visibles deben estar en tus videos o imágenes.
+
+La versión 0.4.2 incluye Seleccionar archivos (Ctrl+A en el selector de archivos) para vincular referencias individuales sin depender del escaneo de carpetas. Las referencias se conservan localmente y no se copian los medios. El diagnóstico muestra la ruta resuelta y las entradas enumeradas. La opción Quitar referencias manuales no borra archivos.
 
 ## Uso
 1. En Windows configura las pantallas en modo Extender (Win+P).
