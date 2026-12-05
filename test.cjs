@@ -3,3 +3,19 @@ test('inventario: 22 archivos, ids y rutas únicas',()=>{assert.equal(catalog.le
 test('honores: orden y contexto',()=>{const a=honors(true,true).map(c=>c.asset);for(const seq of [['mx.juramento','ja.biblia','ja.voto','gm.himno','co.voto','av.voto'],['co.voto','co.ley','co.himno']])for(let i=1;i<seq.length;i++)assert.ok(a.indexOf(seq[i])>a.indexOf(seq[i-1]));assert.ok(a.includes('mx.dios'));assert.ok(honors(false).some(c=>c.asset==='mx.himno'));assert.equal(honors(false,false).filter(c=>c.asset==='ja.legion').length,1);assert.equal(honors(true,true).filter(c=>c.asset==='ja.legion').length,2)});
 test('plantillas y referencias',()=>{assert.equal(Object.keys(templates).length,8);const ids=new Set([...catalog,...missing].map(a=>a.id));for(const t of Object.values(templates))for(const c of t.build(true)){assert.ok(c.title);assert.ok(!c.asset||ids.has(c.asset));assert.ok(c.minutes>=0)}});
 test('investidura: orden de clubes',()=>{const q=templates.investidura.build(true).map(c=>c.title);const clubs=['Líderes Juveniles','Guías Mayores','Conquistadores','Aventureros','Clases agrupadas'];for(let i=1;i<clubs.length;i++)assert.ok(q.indexOf('Investidura · '+clubs[i])>q.indexOf('Investidura · '+clubs[i-1]));});
+
+test('himnario: números, subcarpetas, formatos y orden',async()=>{
+ const {scanHymnal,hymnNumber}=require('./hymnal.cjs');
+ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'ja-hymn-'));
+ try{
+ await fs.mkdir(path.join(dir,'Himno 010'));
+ for(const name of ['001 - Santo.mp4','002 - Amor.wav','Himno 010/pista.mp3','notas.pdf','003 - Imagen.png'])await fs.writeFile(path.join(dir,name),'test');
+ const rows=await scanHymnal(dir);
+ assert.deepEqual(rows.map(a=>a.hymnNumber),[1,2,3,10]);
+ assert.equal(rows[0].type,'video');assert.equal(rows[1].type,'audio');
+ assert.ok(rows.every(a=>a.id.startsWith('hymn.')&&a.url.startsWith('file:')));
+ assert.equal(hymnNumber('HA 007 - Alegría'),7);
+ assert.deepEqual(await scanHymnal(''),[]);
+ }finally{await fs.rm(dir,{recursive:true,force:true})}
+});

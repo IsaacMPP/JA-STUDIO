@@ -1,11 +1,13 @@
 const {app,BrowserWindow,ipcMain,dialog,screen,Menu}=require('electron');
 const fs=require('node:fs'), fsp=fs.promises, path=require('node:path'), {pathToFileURL}=require('node:url'), {randomUUID}=require('node:crypto');
 const {catalog,missing,templates,types}=require('./data.cjs');
+const {scanHymnal}=require('./hymnal.cjs');
+let hymns=[];
 let control,output,state,library=[],live=null,displayId=null, black=false;
 const norm=s=>s.normalize('NFC').replace(/\\/g,'/').toLowerCase();
 const file=()=>path.join(app.getPath('userData'),'studio.json');
 function persist(){const p=file();fs.writeFileSync(p+'.tmp',JSON.stringify(state,null,2));fs.renameSync(p+'.tmp',p);}
-function defaults(){return {folder:'',program:[],name:'Mi programa',inside:true,custom:[],candidates:[]}}
+function defaults(){return {folder:'',hymnalFolder:'',program:[],name:'Mi programa',inside:true,custom:[],candidates:[]}}
 function read(){try{return {...defaults(),...JSON.parse(fs.readFileSync(file(),'utf8'))}}catch{return defaults()}}
 async function scan(root){
  const found=new Map(),known=new Map(catalog.map(x=>[norm(x.relativePath),x]));let count=0;
@@ -26,9 +28,12 @@ function guard(e){if(e.sender!==control?.webContents)throw Error('Operación no 
 const handle=(name,fn)=>ipcMain.handle(name,async(e,...args)=>{guard(e);return fn(...args)});
 app.whenReady().then(async()=>{
  Menu.setApplicationMenu(null);state=read();try{library=await scan(state.folder)}catch{library=await scan('')}
- handle('state',()=>({state,library,displays:displays(),templates:Object.entries(templates).map(([id,t])=>({id,title:t.title,pages:t.pages}))}));
+ try{hymns=await scanHymnal(state.hymnalFolder)}catch{hymns=[]}
+ handle('state',()=>({state,library,hymns,displays:displays(),templates:Object.entries(templates).map(([id,t])=>({id,title:t.title,pages:t.pages}))}));
  handle('folder',async()=>{const r=await dialog.showOpenDialog(control,{properties:['openDirectory'],title:'Selecciona la biblioteca oficial JA'});if(r.canceled)return null;const next=await scan(r.filePaths[0]);state.folder=r.filePaths[0];library=next;persist();return {folder:state.folder,library};});
  handle('rescan',async()=>{library=await scan(state.folder);return library;});
+ handle('hymnal-folder',async()=>{const r=await dialog.showOpenDialog(control,{properties:['openDirectory'],title:'Selecciona la carpeta de tu himnario adventista'});if(r.canceled)return null;const next=await scanHymnal(r.filePaths[0]);state.hymnalFolder=r.filePaths[0];hymns=next;persist();return {folder:state.hymnalFolder,hymns};});
+ handle('hymnal-rescan',async()=>{hymns=await scanHymnal(state.hymnalFolder);return hymns;});
  handle('save',patch=>{for(const k of ['program','name','inside','custom','candidates'])if(Object.hasOwn(patch,k))state[k]=patch[k];persist();return true});
  handle('template',(id,inside,invest)=>{if(!templates[id])throw Error('Plantilla desconocida');return templates[id].build(inside,invest)});
  handle('displays',displays);handle('open-output',id=>{showOutput(id);return true});handle('close-output',()=>{output?.close();return true});

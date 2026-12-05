@@ -1,4 +1,4 @@
-# JA Studio 0.3.0 — Windows 11 x64
+# JA Studio 0.4.0 — Windows 11 x64
 
 Aplicación de escritorio de proyección audiovisual para clubes JA, basada en el Manual de Ceremonias de Clubes JA, UMSE 2026 (p. 6–37). No es un producto oficial de la Unión.
 
@@ -7,6 +7,9 @@ Descarga el instalador o el ejecutable portable del artefacto **JA-Studio-Window
 
 ## Interfaz 0.3
 Panel de control reescrito en Svelte 5 + TypeScript, inspirado en la organización de FreeShow. Biblioteca visual, navegación lateral, vistas previa/en vivo, cola y notas, barra de audio. Se conserva el motor Electron y el almacenamiento local. No se reutiliza código de FreeShow.
+
+## Himnario adventista
+Abre Himnario en el menú lateral y pulsa Vincular himnario. Selecciona la carpeta raíz; se recorren subcarpetas, sin copiar archivos. Se catalogan videos MP4/WebM/MOV, audio MP3/WAV/M4A/OGG/AAC e imágenes PNG/JPG/WebP/GIF. La reproducción depende del códec. Los nombres como 001 - Título.mp4 o Himno 001 - Título.mp4 se ordenan y buscan por número. Cada archivo puede agregarse al programa. Las pistas de audio usan el reproductor independiente. No se incluyen letras ni se importan PDF, PowerPoint o formatos propietarios; las letras visibles deben estar en tus videos o imágenes.
 
 ## Uso
 1. En Windows configura las pantallas en modo Extender (Win+P).
