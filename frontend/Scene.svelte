@@ -4,14 +4,17 @@
  export let item:Asset|Scene|null=null;
  export let preview=false;
  export let black=false;
+ let mediaError=false;
+ $: if(item){mediaError=false;}
  $: pending=item && 'available' in item && item.available===false;
 </script>
 <div class="canvas">
  {#if black}<div class="empty"><Monitor size={24}/><span>Pantalla negra</span></div>
  {:else if !item}<div class="empty"><Monitor size={25}/><span>{preview?'Selecciona un recurso':'Sin contenido en vivo'}</span></div>
+ {:else if mediaError}<div class="empty warning"><AlertCircle size={25}/><span>No se pudo reproducir este archivo</span><small>Comprueba el códec o convierte el video a MP4 H.264/AAC.</small></div>
  {:else if pending}<div class="empty warning"><AlertCircle size={25}/><span>Recurso pendiente</span><small>{item.title}</small></div>
  {:else if item.type==='image' && item.url}<img src={item.url} alt={item.title}/>
- {:else if item.type==='video' && item.url}{#key item.url}<video src={item.url} muted preload="metadata" controls={preview} playsinline></video>{/key}
+ {:else if item.type==='video' && item.url}{#key item.url}<video src={item.url} muted preload="metadata" controls={preview} playsinline on:error={()=>mediaError=true}></video>{/key}
  {:else if item.type==='audio'}<div class="empty"><Music2 size={30}/><span>{item.title}</span><small>Audio independiente</small></div>
  {:else}<div class="slide">{#if item.photo}<img class="portrait" src={item.photo} alt=""/>{/if}{#if item.club}<small>{item.club}</small>{/if}<strong>{item.title}</strong>{#if item.body}<p>{item.body}</p>{/if}</div>{/if}
 </div>

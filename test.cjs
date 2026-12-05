@@ -19,3 +19,20 @@ test('himnario: números, subcarpetas, formatos y orden',async()=>{
  assert.deepEqual(await scanHymnal(''),[]);
  }finally{await fs.rm(dir,{recursive:true,force:true})}
 });
+
+test('himnario: diagnóstico de formatos antiguos, mayúsculas y archivos no admitidos',async()=>{
+ const {scanHymnalReport}=require('./hymnal.cjs');
+ const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'ja-hymn-report-'));
+ try{
+ await fs.mkdir(path.join(dir,'Videos'));
+ for(const name of ['003 Unidos en espíritu.MP4','004 Alabanzas sin cesar.WMV','Videos/005 A ti glorioso Dios.AVI','006 - Himno.MPG','sin extensión','notas.pdf'])await fs.writeFile(path.join(dir,name),'test');
+ const {items,report}=await scanHymnalReport(dir);
+ assert.deepEqual(items.map(a=>a.hymnNumber),[3,4,5,6]);
+ assert.equal(report.filesSeen,6);assert.equal(report.directories,2);assert.equal(report.indexed,4);
+ assert.equal(report.extensions['.wmv'],1);assert.equal(report.unsupported['.pdf'],1);
+ assert.equal(report.unsupported['(sin extensión)'],1);
+ assert.equal(items[0].compatibilityWarning,false);assert.equal(items[1].compatibilityWarning,true);
+ const bad=await scanHymnalReport(path.join(dir,'missing'));assert.equal(bad.report.errorCount,1);
+ }finally{await fs.rm(dir,{recursive:true,force:true})}
+});
