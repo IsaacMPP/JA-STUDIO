@@ -1,0 +1,54 @@
+{
+  "name": "ja-studio",
+  "productName": "JA Studio",
+  "version": "0.2.0",
+  "description": "Proyección audiovisual para ministerios juveniles adventistas",
+  "main": "main.cjs",
+  "author": "JA Studio",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test.cjs",
+    "build:win": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^40.0.0",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "mx.jastudio.proyeccion",
+    "productName": "JA Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "data.cjs",
+      "ui/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "artifactName": "JA-Studio-${version}-${arch}-${target}.${ext}"
+  }
+}

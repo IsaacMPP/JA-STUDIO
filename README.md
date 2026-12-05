@@ -1,4 +1,22 @@
-# JA Studio
-Aplicación de escritorio para proyección del Ministerio Juvenil Adventista. Basada en el manual UMSE 2026; no constituye una aplicación oficial de la Unión.
+# JA Studio 0.2.0 — Windows 11 x64
 
-Los recursos originales se vinculan localmente. No se incluyen fotografías de aspirantes ni medios oficiales en este repositorio público.
+Aplicación de escritorio de proyección audiovisual para clubes JA, basada en el Manual de Ceremonias de Clubes JA, UMSE 2026 (p. 6–37). No es un producto oficial de la Unión.
+
+## Instalación
+Descarga el instalador o el ejecutable portable del artefacto **JA-Studio-Windows-x64** en [Actions](https://github.com/IsaacMPP/JA-STUDIO/actions). Descomprime el ZIP del artefacto; ejecuta el archivo nsis para instalar o el portable para usar sin instalación. Son binarios sin firma digital; Windows puede mostrar SmartScreen. Verifica origen antes de ejecutarlos.
+
+## Uso
+1. En Windows configura las pantallas en modo Extender (Win+P).
+2. Vincula la carpeta que contiene AVENTUREROS, BANDERA MEXICANA, CONQUISTADORES, GUIAS MAYORES, JA y los audios de raíz. No se sube nada.
+3. Selecciona el monitor secundario y abre la salida. La vista previa no modifica la salida.
+4. Carga la ceremonia, revisa sus pasos y tiempos; selecciona y proyecta. Las filas pendientes requieren asociar un recurso mediante Editar. Flechas izquierda/derecha avanzan y proyectan; F9 proyecta; F10 alterna negro.
+5. Crea aspirantes y diapositivas; selecciónalos en contenido personalizado y añade al programa. Reordena las filas por clase. Las fotos se guardan localmente.
+6. Los audios se reproducen por separado; detenerlos explícitamente cuando corresponda.
+
+## Alcance
+22 rutas exactas del inventario, exploración de medios adicionales, 8 plantillas (incluye variantes), edición y guardado local de un programa, selección de pantalla, imágenes y video, audio independiente, pantalla negra, registro de aspirantes y diapositivas básicas. Los recursos que faltan quedan pendientes. No se han incluido los archivos oficiales ni el PDF en el repositorio público.
+
+Pendiente: pruebas reales en Windows 11/proyector, catálogos completos de Biblia e himnario, editor avanzado, importación Excel, múltiples salidas simultáneas, gestión de varios programas, exportación, firma del instalador. Las vistas previas de video no están sincronizadas con el tiempo de la salida. Los modelos de días mundiales incluyen bloques de honores que se preparan por separado. Las notas de discrepancias en las páginas 24/29 y 27/34 requieren confirmación local; no se sustituyen archivos. La aplicación no certifica aspirantes.
+
+## Desarrollo
+Node.js 22 o posterior. `npm install`, `npm test`, `npm start`. En Windows: `npm run build:win`. Salida: dist/. GitHub Actions utiliza un runner Windows para generar NSIS y portable. No se requieren Node.js ni internet para utilizar los ejecutables empaquetados.

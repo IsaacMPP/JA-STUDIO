@@ -1,0 +1,28 @@
+name: Compilar JA Studio Windows 11
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: node --check main.cjs; node --check preload.cjs; node --check ui/renderer.js; node --check ui/output.js
+        shell: pwsh
+      - run: npm run build:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JA-Studio-Windows-x64
+          path: dist/*.exe
+          if-no-files-found: error
