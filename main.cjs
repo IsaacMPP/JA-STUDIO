@@ -14,13 +14,13 @@ async function scan(root){
  await walk(base,0);}
  return [...catalog.map(a=>found.get(a.id)||{...a,available:false,type:types[path.extname(a.relativePath).toLowerCase()]}),...missing.map(a=>({...a,available:false})),...[...found.values()].filter(a=>!catalog.some(c=>c.id===a.id))];
 }
-const prefs={preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true};
+const prefs={preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,autoplayPolicy:'no-user-gesture-required'};
 function secure(w){w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());}
 function displays(){return screen.getAllDisplays().map(d=>({id:d.id,label:d.label||'Pantalla '+d.id,width:d.size.width,height:d.size.height,primary:d.id===screen.getPrimaryDisplay().id}))}
 function sendLive(){if(output&&!output.isDestroyed())output.webContents.send('live',{scene:live,black});}
 function showOutput(id){const all=screen.getAllDisplays();const d=all.find(d=>d.id===Number(id))||all.find(d=>d.id!==screen.getPrimaryDisplay().id)||screen.getPrimaryDisplay();displayId=d.id;
- if(output&&!output.isDestroyed()){output.setFullScreen(false);output.setBounds(d.bounds);output.setFullScreen(true);output.show();sendLive();return;}
- output=new BrowserWindow({...d.bounds,frame:false,fullscreen:true,backgroundColor:'#000000',webPreferences:prefs,show:false});secure(output);output.loadFile('ui/output.html');output.webContents.on('did-finish-load',sendLive);output.once('ready-to-show',()=>output?.show());output.on('closed',()=>{output=null;control?.webContents.send('output-closed');});output.on('leave-full-screen',()=>output?.close());
+ if(output&&!output.isDestroyed()){output.setFullScreen(false);output.setBounds(d.bounds);output.setFullScreen(true);if(d.id===screen.getPrimaryDisplay().id)output.show();else output.showInactive();sendLive();return;}
+ output=new BrowserWindow({...d.bounds,frame:false,fullscreen:true,backgroundColor:'#000000',webPreferences:prefs,show:false});secure(output);output.loadFile('ui/output.html');output.webContents.on('did-finish-load',sendLive);output.once('ready-to-show',()=>{if(d.id===screen.getPrimaryDisplay().id)output?.show();else output?.showInactive()});output.webContents.on('before-input-event',(e,input)=>{if(input.key==='Escape'&&input.type==='keyDown'){e.preventDefault();output?.close()}});output.on('closed',()=>{output=null;control?.webContents.send('output-closed');});
 }
 function guard(e){if(e.sender!==control?.webContents)throw Error('Operación no autorizada')}
 const handle=(name,fn)=>ipcMain.handle(name,async(e,...args)=>{guard(e);return fn(...args)});

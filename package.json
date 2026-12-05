@@ -47,8 +47,11 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
+      "createDesktopShortcut": true,
+      "artifactName": "JA-Studio-${version}-${arch}-Setup.${ext}"
     },
-    "artifactName": "JA-Studio-${version}-${arch}-${target}.${ext}"
+    "portable": {
+      "artifactName": "JA-Studio-${version}-${arch}-Portable.${ext}"
+    }
   }
 }

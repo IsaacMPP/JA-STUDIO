@@ -1,4 +1,7 @@
 name: Compilar JA Studio Windows 11
+concurrency:
+  group: ja-studio-windows-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main]
@@ -16,7 +19,14 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - run: node --check main.cjs; node --check preload.cjs; node --check ui/renderer.js; node --check ui/output.js
+      - run: |
+          node --check main.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check preload.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check ui/renderer.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check ui/output.js
         shell: pwsh
       - run: npm run build:win
         env:
