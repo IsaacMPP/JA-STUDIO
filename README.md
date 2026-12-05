@@ -1,9 +1,12 @@
-# JA Studio 0.2.0 — Windows 11 x64
+# JA Studio 0.3.0 — Windows 11 x64
 
 Aplicación de escritorio de proyección audiovisual para clubes JA, basada en el Manual de Ceremonias de Clubes JA, UMSE 2026 (p. 6–37). No es un producto oficial de la Unión.
 
 ## Instalación
 Descarga el instalador o el ejecutable portable del artefacto **JA-Studio-Windows-x64** en [Actions](https://github.com/IsaacMPP/JA-STUDIO/actions). Descomprime el ZIP del artefacto; ejecuta el archivo nsis para instalar o el portable para usar sin instalación. Son binarios sin firma digital; Windows puede mostrar SmartScreen. Verifica origen antes de ejecutarlos.
+
+## Interfaz 0.3
+Panel de control reescrito en Svelte 5 + TypeScript, inspirado en la organización de FreeShow. Biblioteca visual, navegación lateral, vistas previa/en vivo, cola y notas, barra de audio. Se conserva el motor Electron y el almacenamiento local. No se reutiliza código de FreeShow.
 
 ## Uso
 1. En Windows configura las pantallas en modo Extender (Win+P).

@@ -36,7 +36,7 @@ app.whenReady().then(async()=>{
  handle('black',v=>{black=!!v;sendLive();return black});
  handle('transport',cmd=>{if(output&&!output.isDestroyed())output.webContents.send('transport',cmd);return true});
  handle('photo',async()=>{const r=await dialog.showOpenDialog(control,{properties:['openFile'],filters:[{name:'Fotos',extensions:['jpg','jpeg','png','webp']}]});if(r.canceled)return null;const src=r.filePaths[0];const dir=path.join(app.getPath('userData'),'fotos');await fsp.mkdir(dir,{recursive:true});const dest=path.join(dir,randomUUID()+path.extname(src).toLowerCase());await fsp.copyFile(src,dest);return pathToFileURL(dest).href;});
- control=new BrowserWindow({width:1480,height:960,minWidth:1080,minHeight:700,backgroundColor:'#111827',webPreferences:prefs,title:'JA Studio'});secure(control);control.loadFile('ui/index.html');
+ control=new BrowserWindow({width:1480,height:960,minWidth:1080,minHeight:700,backgroundColor:'#111827',webPreferences:prefs,title:'JA Studio'});secure(control);control.loadFile('ui/control/index.html');
  control.on('closed',()=>{control=null;output?.close();app.quit()});screen.on('display-removed',(_e,d)=>{if(d.id===displayId)output?.close();control?.webContents.send('displays-changed')});screen.on('display-added',()=>control?.webContents.send('displays-changed'));
 });
 app.on('window-all-closed',()=>app.quit());
